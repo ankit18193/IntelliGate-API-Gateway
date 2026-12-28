@@ -1,33 +1,15 @@
 services:
-  - type: keyvalue
-    name: intelligate-redis
-    plan: free
-    # Switch to `noeviction` if you later add a paid BullMQ background worker.
-    maxmemoryPolicy: allkeys-lru
-    ipAllowList: []
-
   - type: web
     name: intelligate-backend
-    runtime: node
+    runtime: docker
     branch: render-deploy
     plan: free
-    buildCommand: npm install --include=dev && npx turbo run build --filter=@intelligate/backend...
-    startCommand: npm run start --workspace=@intelligate/backend
     healthCheckPath: /api/docs
     envVars:
       - key: NODE_ENV
         value: production
       - key: MONGO_URI
         sync: false
-      - key: REDIS_URL
-        fromService:
-          type: keyvalue
-          name: intelligate-redis
-          property: connectionString
-      # Render free tier does not include background workers.
-      # Remove this once a paid BullMQ worker running `apps/backend/worker.ts` is deployed.
-      - key: DISABLE_QUEUE
-        value: "true"
       - key: INTELLIGATE_ADMIN_KEY
         generateValue: true
       - key: JWT_SECRET
