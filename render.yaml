@@ -9,6 +9,7 @@ services:
   - type: web
     name: intelligate-backend
     runtime: node
+    branch: render-deploy
     plan: free
     buildCommand: npm install --include=dev && npx turbo run build --filter=@intelligate/backend...
     startCommand: npm run start --workspace=@intelligate/backend
@@ -27,6 +28,8 @@ services:
       # Remove this once a paid BullMQ worker running `apps/backend/worker.ts` is deployed.
       - key: DISABLE_QUEUE
         value: "true"
+      - key: INTELLIGATE_ADMIN_KEY
+        generateValue: true
       - key: JWT_SECRET
         generateValue: true
       - key: GROQ_API_KEY

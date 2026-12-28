@@ -3,6 +3,7 @@ import { runOptimization } from "@/models/optimization/optimizer.controller";
 import { getConfig } from "@/config/optimization.config";
 
 export async function GET() {
+  if (process.env.NODE_ENV === "production") return new NextResponse(null, { status: 404 });
   runOptimization({
     endpoint: "/api/gateway/public",
     issue: "High latency",

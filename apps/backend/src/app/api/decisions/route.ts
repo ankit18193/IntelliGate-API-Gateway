@@ -6,6 +6,12 @@ import { connectDB } from "@/lib/db";
 export const runtime = "nodejs";
 
 export async function GET(_req: NextRequest): Promise<NextResponse> {
+  if (process.env.NODE_ENV === "production") {
+    const key = process.env.INTELLIGATE_ADMIN_KEY;
+    if (!key || _req.headers.get("x-intelligate-admin-key") !== key) {
+      return NextResponse.json({ error: "Admin key required" }, { status: 403 });
+    }
+  }
   // Consume parameter to satisfy type requirements
   void _req;
   try {

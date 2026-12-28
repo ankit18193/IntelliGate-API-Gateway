@@ -91,6 +91,12 @@ export const runtime = "nodejs";
  */
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
+  if (process.env.NODE_ENV === "production") {
+    const key = process.env.INTELLIGATE_ADMIN_KEY;
+    if (!key || req.headers.get("x-intelligate-admin-key") !== key) {
+      return NextResponse.json({ error: "Admin key required" }, { status: 403 });
+    }
+  }
   try {
     
     await connectDB();
