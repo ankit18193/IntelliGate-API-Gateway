@@ -1,5 +1,5 @@
 import { Worker } from "bullmq";
-import IORedis from "ioredis";
+import { createBullMQConnection } from "@/lib/redis";
 import { logMetricsToDB } from "@/utils/metricsLogger";
 import { connectDB } from "../lib/db";
 import { dlqQueue } from "@/queues/dlq.queue";
@@ -10,11 +10,13 @@ import { runOptimization } from "@/models/optimization/optimizer.controller";
 
 import { analyzeAndOptimize } from "@/modules/optimization/metrics.analyzer";
 
-const connection = new IORedis({
-  host: "127.0.0.1",
-  port: 6379,
-  maxRetriesPerRequest: null,
-});
+const connection = createBullMQConnection();
+
+if (!connection) {
+  throw new Error(
+    "Redis configuration missing. Set REDIS_URL or REDIS_HOST/REDIS_PORT before starting the worker.",
+  );
+}
 
 const startWorker = async () => {
   await connectDB();
@@ -93,14 +95,16 @@ const startWorker = async () => {
     if (job.attemptsMade === job.opts.attempts) {
       console.error(`Final failure: ${job.name}`, err);
 
-      await dlqQueue.add("failed-job", {
-        originalJob: job.name,
-        data: job.data,
-        error: err.message,
-        failedAt: new Date().toISOString(),
-      });
+      if (dlqQueue) {
+        await dlqQueue.add("failed-job", {
+          originalJob: job.name,
+          data: job.data,
+          error: err.message,
+          failedAt: new Date().toISOString(),
+        });
 
-      console.log("Job moved to DLQ (FINAL)");
+        console.log("Job moved to DLQ (FINAL)");
+      }
     }
   });
 

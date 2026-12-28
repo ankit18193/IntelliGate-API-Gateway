@@ -1,12 +1,8 @@
 import { Queue } from "bullmq";
-import IORedis from "ioredis";
+import { createBullMQConnection, isQueueEnabled } from "@/lib/redis";
 
-const connection = new IORedis({
-  host: "127.0.0.1",
-  port: 6379,
-  maxRetriesPerRequest: null,
-});
+const connection = isQueueEnabled ? createBullMQConnection() : null;
 
-export const dlqQueue = new Queue("dlq-queue", {
-  connection,
-});
+export const dlqQueue = connection
+  ? new Queue("dlq-queue", { connection })
+  : null;

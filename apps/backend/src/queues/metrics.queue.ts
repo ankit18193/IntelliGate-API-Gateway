@@ -1,10 +1,8 @@
 import { Queue } from "bullmq";
-import { redis } from "@/lib/redis";
+import { createBullMQConnection, isQueueEnabled } from "@/lib/redis";
 
+const connection = isQueueEnabled ? createBullMQConnection() : null;
 
-export const metricsQueue = new Queue("metrics-queue", {
-  connection: {
-    host: "127.0.0.1",
-    port: 6379,
-  },
-});
+export const metricsQueue = connection
+  ? new Queue("metrics-queue", { connection })
+  : null;

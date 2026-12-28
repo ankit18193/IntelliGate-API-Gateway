@@ -265,7 +265,10 @@ export async function GET(req: NextRequest) {
       );
 
       await retry(() => storeMetrics(metrics));
-      await retry(() => metricsQueue.add("auto-optimize", { metrics }));
+      const queue = metricsQueue;
+      if (queue) {
+        await retry(() => queue.add("auto-optimize", { metrics }));
+      }
 
        
       recordSuccess(endpoint);
@@ -334,7 +337,10 @@ export async function GET(req: NextRequest) {
         );
 
         await retry(() => storeMetrics(metrics));
-        await retry(() => metricsQueue.add("auto-optimize", { metrics }));
+        const queue = metricsQueue;
+        if (queue) {
+          await retry(() => queue.add("auto-optimize", { metrics }));
+        }
 
         logger.info({
           requestId: gatewayReq.context.requestId,

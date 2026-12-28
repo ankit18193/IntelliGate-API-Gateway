@@ -39,8 +39,8 @@ Use this to login:
 
     servers: [
       {
-        url: "https://jp5vmikp4c.execute-api.ap-south-1.amazonaws.com",
-        description: "AWS Production Server",
+        url: (process.env.NEXT_PUBLIC_APP_URL || "/").replace(/\/+$/, "") || "/",
+        description: "Current Server",
       },
     ],
 
